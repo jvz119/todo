@@ -1,30 +1,42 @@
+let path = require("path");
 let express = require("express");
-let mysql = require("mysql");
+let mysql = require("mysql2");
 let cors = require("cors");
 let app = express();
+app.use(express.static(path.join(__dirname, "public")));
+require('dotenv').config();
+
 
 app.use(express.urlencoded({ extended: true }));
 app.use(cors());
 app.use(express.json());
 
-app.listen(9098, () => console.log("port number 9098 is being listened"));
+const PORT = process.env.PORT || 3000;
+
 
 const connection = mysql.createConnection({
-    user: "simple-todo",
-    password: "simple-todo",
-    host: "127.0.0.1",
-    database: "simple-todo",
-    dateStrings: true // send DATE/DATETIME as plain text so dates never shift with timezones
+  host: process.env.DB_HOST,
+  user: process.env.DB_USER,
+  password: process.env.DB_PASSWORD,
+  database: process.env.DB_NAME,
+  dateStrings: true,
+  port: process.env.DB_PORT || 3306,
+   ssl: {
+        minVersion: 'TLSv1.2'
+    }
 });
-
 connection.connect((err) => {
     if (err) {
-        console.log(err);
+        console.log("Database connection failed:", err.message);
         return;
     }
-    console.log("connected");
-});
 
+    console.log("Connected to TiDB successfully!");
+
+    app.listen(PORT, () => {
+        console.log("Server running on " + PORT);
+    });
+});
 // Columns the /update route is allowed to change
 const EDITABLE = ["task", "completed", "due_date", "important", "reminder", "list_name"];
 
@@ -35,7 +47,7 @@ function clean(field, value) {
     return value;
 }
 
-app.get("/", (req, res) => res.send("up and running..."));
+// app.get("/", (req, res) => res.send("up and running..."));
 
 app.get("/add-columns", (req, res) => {
     const columns = [

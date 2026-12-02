@@ -1,4 +1,3 @@
-const API_URL = "http://localhost:9098";
 
 // ===============================
 // ELEMENTS AND STATE
@@ -32,7 +31,7 @@ function showMessage(text, isError = false) {
 }
 
 async function api(path, method = "GET", body) {
-    const response = await fetch(`${API_URL}${path}`, {
+    const response = await fetch(path, {
         method,
         headers: { "Content-Type": "application/json" },
         body: body === undefined ? undefined : JSON.stringify(body)
