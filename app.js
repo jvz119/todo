@@ -4,6 +4,9 @@ let mysql = require("mysql2");
 let cors = require("cors");
 let app = express();
 app.use(express.static(path.join(__dirname, "public")));
+console.log("APP DIRECTORY:", __dirname);
+console.log("PUBLIC DIRECTORY:", path.join(__dirname, "public"));
+console.log("FILES:", require("fs").readdirSync(path.join(__dirname, "public")));
 require('dotenv').config();
 
 
